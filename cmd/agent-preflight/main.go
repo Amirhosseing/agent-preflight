@@ -13,12 +13,17 @@ import (
 	"github.com/Amirhosseing/agent-preflight/internal/agentpreflight"
 )
 
-var version = "0.2.1"
+var version = "0.3.0"
 
 const usage = `agent-preflight - offline config preflight for AI coding agents and MCP servers
 
 Usage:
   agent-preflight check [flags]
+  agent-preflight graph [flags]        capability graph and blast radius
+  agent-preflight inventory [flags]    AI-BOM / asset inventory (CycloneDX)
+  agent-preflight trust [flags]        MCP trust and tool-poisoning review
+  agent-preflight egress [flags]       egress allowlist / Cilium policy
+  agent-preflight artifacts [flags]    scan local AI tool data for secrets
   agent-preflight baseline [flags]
   agent-preflight doctor [-path DIR] [-format text|json]
   agent-preflight rules [-format text|json]
@@ -99,6 +104,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDoctor(args[1:], stdout, stderr)
 	case "check":
 		return runCheck(args[1:], stdout, stderr)
+	case "graph":
+		return runGraph(args[1:], stdout, stderr)
+	case "inventory":
+		return runInventory(args[1:], stdout, stderr)
+	case "trust":
+		return runTrust(args[1:], stdout, stderr)
+	case "egress":
+		return runEgress(args[1:], stdout, stderr)
+	case "artifacts":
+		return runArtifacts(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n\n%s", args[0], usage)
 		return 2

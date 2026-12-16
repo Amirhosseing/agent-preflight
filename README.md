@@ -140,6 +140,49 @@ Inline waivers avoid regenerating a baseline for one accepted finding:
 the rule ID to accept every rule. Expired directives stop suppressing and are
 reported on stderr.
 
+## Beyond config checks
+
+Agent Preflight also turns the same discovered configs into planning artifacts.
+
+**Capability graph and blast radius** — see what each server can actually reach,
+then render it as text, Markdown, JSON or a standalone HTML report:
+
+```sh
+agent-preflight graph -path . -format html -output agent-graph.html
+agent-preflight graph -path . -format markdown
+```
+
+**AI-BOM / asset inventory** — emit a deterministic CycloneDX 1.6 BOM with
+agents, MCP servers, package purls and model references:
+
+```sh
+agent-preflight inventory -path . -format cyclonedx -output ai-bom.cdx.json
+agent-preflight inventory -path . -format markdown
+```
+
+**MCP trust review** — unpinned or untrusted launch sources, shell-wrapped
+code, hidden Unicode, instruction-like tool text and schema drift:
+
+```sh
+agent-preflight trust -path . -write-baseline .agent-trust.json
+agent-preflight trust -path . -baseline .agent-trust.json
+```
+
+**Egress policy generation** — derive an allowlist and a Cilium FQDN policy:
+
+```sh
+agent-preflight egress -path . -format cilium -namespace agents -output egress.yaml
+agent-preflight egress -path . -format allowlist
+```
+
+**Local artifact scan** — find secrets left in AI tool transcripts, logs and
+caches. Everything stays local and previews are masked:
+
+```sh
+agent-preflight artifacts
+agent-preflight artifacts -path ~/.claude,~/.codex -format markdown
+```
+
 ## Baseline for existing findings
 
 Generate a baseline with expiry, owner and a reason, then use it in CI and get warned before it expires:
@@ -153,7 +196,7 @@ agent-preflight baseline -prune .agent-preflight-baseline.json -output .agent-pr
 ## GitHub Action
 
 Available on the [GitHub Marketplace](https://github.com/marketplace/actions/agent-preflight-security).
-Use `@v0` for the latest 0.x release, or pin an exact tag such as `@v0.2.1`.
+Use `@v0` for the latest 0.x release, or pin an exact tag such as `@v0.3.0`.
 
 Docker action (Linux runners):
 
@@ -224,7 +267,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 ```yaml
 repos:
   - repo: https://github.com/Amirhosseing/agent-preflight
-    rev: v0.2.1
+    rev: v0.3.0
     hooks:
       - id: agent-preflight
 ```

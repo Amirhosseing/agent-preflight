@@ -29,8 +29,8 @@ and supports both 64-bit and arm64 Windows releases.
 curl -fsSL https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.sh | sh
 
 # or from a specific release asset, pinned to that version
-curl -fsSL https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/install.sh \
-  | AGENT_PREFLIGHT_VERSION=v0.2.1 sh
+curl -fsSL https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/install.sh \
+  | AGENT_PREFLIGHT_VERSION=v0.3.0 sh
 ```
 
 ```powershell
@@ -38,8 +38,8 @@ curl -fsSL https://github.com/Amirhosseing/agent-preflight/releases/download/v0.
 irm https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.ps1 | iex
 
 # or from a specific release asset, pinned to that version
-Invoke-WebRequest https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/install.ps1 -OutFile install.ps1
-./install.ps1 -Version v0.2.1
+Invoke-WebRequest https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/install.ps1 -OutFile install.ps1
+./install.ps1 -Version v0.3.0
 ```
 
 Both scripts verify the downloaded binary against the release `SHA256SUMS`.
