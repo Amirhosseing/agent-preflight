@@ -1,5 +1,6 @@
 # Agent Preflight
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Agent%20Preflight%20Security-blue?logo=github)](https://github.com/marketplace/actions/agent-preflight-security)
 [![CI](https://github.com/Amirhosseing/agent-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/Amirhosseing/agent-preflight/actions/workflows/ci.yml)
 [![Docs site](https://img.shields.io/badge/docs-site-38bdf8)](https://amirhosseing.github.io/agent-preflight/)
 [![Release](https://img.shields.io/github/v/release/Amirhosseing/agent-preflight)](https://github.com/Amirhosseing/agent-preflight/releases/latest)
@@ -107,6 +108,8 @@ agent-preflight baseline -prune .agent-preflight-baseline.json -output .agent-pr
 ```
 
 ## GitHub Action
+
+Available on the [GitHub Marketplace](https://github.com/marketplace/actions/agent-preflight-security).
 
 ```yaml
 name: Agent security preflight
