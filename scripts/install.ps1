@@ -44,6 +44,9 @@ try {
   Write-Host "Downloading $asset ($Version)..."
   Invoke-WebRequest -Uri "$base/$asset" -OutFile (Join-Path $tmp $asset) -UseBasicParsing -Headers $headers
   $sums = Invoke-RestMethod -Uri "$base/SHA256SUMS" -UseBasicParsing -Headers $headers
+  if ($sums -notmatch '(?m)^[0-9a-fA-F]{64}\s{2}') {
+    throw "downloaded SHA256SUMS is not a checksum file; the release asset may still be uploading"
+  }
   $line = ($sums -split "`n" | Where-Object { $_ -match [regex]::Escape($asset) } | Select-Object -First 1)
   if (-not $line) { throw "checksum entry not found for $asset" }
   $expected = ($line -split "\s+")[0]

@@ -48,6 +48,10 @@ trap 'rm -rf "$tmp"' EXIT
 echo "Downloading $asset ($VERSION)..."
 curl -fsSL "$base/$asset" -o "$tmp/$asset"
 curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"
+if ! grep -Eq '^[0-9a-f]{64}[[:space:]]{2}' "$tmp/SHA256SUMS"; then
+  echo "downloaded SHA256SUMS is not a checksum file; the release asset may still be uploading" >&2
+  exit 1
+fi
 expected="$(awk -v f="$asset" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
 if [ -z "$expected" ]; then echo "checksum entry not found for $asset" >&2; exit 1; fi
 if command -v sha256sum >/dev/null 2>&1; then
