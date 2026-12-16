@@ -1,0 +1,78 @@
+name: Agent Preflight
+description: "Offline security checks for AI agent configurations and MCP servers"
+author: Amir Ghasemi
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Repository, directory or config file to inspect
+    required: false
+    default: "."
+  home:
+    description: Also scan known user-level agent and MCP configs
+    required: false
+    default: "false"
+  baseline:
+    description: JSON baseline of accepted findings with expiry dates
+    required: false
+    default: ""
+  fail-on:
+    description: Exit non-zero on findings at or above this severity (error, warning, note, none)
+    required: false
+    default: "error"
+  format:
+    description: Report format (text, json, sarif, markdown, codeclimate, csv, html)
+    required: false
+    default: "text"
+  sarif-output:
+    description: Path for the SARIF report; leave empty to skip
+    required: false
+    default: "agent-preflight.sarif"
+  github-summary:
+    description: Append a Markdown summary to the GitHub step summary
+    required: false
+    default: "true"
+  github-output:
+    description: Expose finding counts to Action outputs
+    required: false
+    default: "true"
+  annotations:
+    description: Emit GitHub Actions annotations for findings
+    required: false
+    default: "true"
+  allow-empty:
+    description: Succeed when no agent or MCP configuration is found
+    required: false
+    default: "false"
+
+outputs:
+  findings:
+    description: Number of remaining findings
+  errors:
+    description: Number of error-severity findings
+  warnings:
+    description: Number of warning-severity findings
+  notes:
+    description: Number of note-severity findings
+  files:
+    description: Number of configuration files inspected
+  sarif-file:
+    description: Path to the SARIF report written by the Action
+
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - check
+    - -path=${{ inputs.path }}
+    - -home=${{ inputs.home }}
+    - -baseline=${{ inputs.baseline }}
+    - -fail-on=${{ inputs.fail-on }}
+    - -format=${{ inputs.format }}
+    - -sarif-output=${{ inputs.sarif-output }}
+    - -github-summary=${{ inputs.github-summary }}
+    - -github-output=${{ inputs.github-output }}
+    - -annotations=${{ inputs.annotations }}
+    - -allow-empty=${{ inputs.allow-empty }}

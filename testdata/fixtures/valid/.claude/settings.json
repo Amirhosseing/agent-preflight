@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": ["Bash(git status)", "Read(./src)"],
+    "deny": ["Bash(rm:*)"],
+    "additionalDirectories": ["./docs"]
+  },
+  "env": {
+    "LOG_LEVEL": "info"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "scripts/check.sh" }]
+      }
+    ]
+  }
+}

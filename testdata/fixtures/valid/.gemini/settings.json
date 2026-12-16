@@ -1,0 +1,12 @@
+{
+  "autoAccept": false,
+  "mcpServers": {
+    "local": {
+      "command": "python",
+      "args": ["./tools/server.py"],
+      "env": {
+        "LOG_LEVEL": "info"
+      }
+    }
+  }
+}

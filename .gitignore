@@ -1,0 +1,4 @@
+/agent-preflight
+*.exe
+/dist/
+/.agent-preflight-baseline.json
