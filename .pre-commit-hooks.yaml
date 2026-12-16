@@ -1,0 +1,6 @@
+- id: agent-preflight
+  name: Agent Preflight
+  description: Offline security preflight for AI agent and MCP configuration
+  entry: agent-preflight check -path . -fail-on error
+  language: golang
+  pass_filenames: false

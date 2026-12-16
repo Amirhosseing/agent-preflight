@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Preflight — offline security checks for AI agents and MCP</title>
+  <meta name="description" content="Offline config preflight for AI coding agents and MCP servers. 20 rules, zero execution, zero network.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">Agent Preflight</a>
+    <nav>
+      <a href="#catalog">Rules</a>
+      <a href="https://github.com/Amirhosseing/agent-preflight">GitHub</a>
+      <a href="https://github.com/Amirhosseing/agent-preflight-demo">Demo</a>
+      <a href="https://github.com/Amirhosseing/agent-preflight/releases/latest">Release</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <section class="hero wrap">
+    <div>
+      <p class="eyebrow">Offline · read-only · zero execution</p>
+      <h1>Catch dangerous agent and MCP configs before they run.</h1>
+      <p class="lede">Agent Preflight inspects Claude Code, Claude Desktop, Cursor, VS Code, Codex, Gemini CLI and Cline/Windsurf configuration. It finds unsafe transports, plaintext secrets, unpinned launches, broad filesystem access and bypassed approvals — without starting a server or making a network request.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/Amirhosseing/agent-preflight">View source</a>
+        <a class="btn" href="https://github.com/Amirhosseing/agent-preflight/releases/latest">Download v0.1.0</a>
+      </div>
+      <pre class="install"><code>go install github.com/Amirhosseing/agent-preflight/cmd/agent-preflight@v0.1.0
+agent-preflight check -path .</code></pre>
+    </div>
+    <img class="hero-img" src="assets/social-preview.png" alt="Agent Preflight terminal demo">
+  </section>
+  <section class="wrap stats">
+    <div><strong id="stat-rules">20</strong><span>rules</span></div>
+    <div><strong>8</strong><span>agent config formats</span></div>
+    <div><strong>0</strong><span>network calls</span></div>
+    <div><strong>v0.1.0</strong><span>latest release</span></div>
+  </section>
+  <section class="wrap" id="catalog">
+    <div class="section-head">
+      <h2>Rule catalog</h2>
+      <p>Search MCP and agent-configuration checks, or run <code>agent-preflight rules</code> locally.</p>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search rules, e.g. metadata, token, permissions…" autocomplete="off">
+      <select id="category"><option value="">All categories</option><option value="mcp">MCP</option><option value="agent">Agent settings</option></select>
+    </div>
+    <div id="results" class="results" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="wrap"><p>MIT-licensed · <a href="https://github.com/Amirhosseing/agent-preflight/blob/main/docs/rules.md">Full rule catalog</a> · <a href="https://github.com/Amirhosseing/agent-preflight">Source</a></p></footer>
+<script src="app.js"></script>
+</body>
+</html>

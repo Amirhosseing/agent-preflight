@@ -1,6 +1,7 @@
 # Agent Preflight
 
 [![CI](https://github.com/Amirhosseing/agent-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/Amirhosseing/agent-preflight/actions/workflows/ci.yml)
+[![Docs site](https://img.shields.io/badge/docs-site-38bdf8)](https://amirhosseing.github.io/agent-preflight/)
 [![Release](https://img.shields.io/github/v/release/Amirhosseing/agent-preflight)](https://github.com/Amirhosseing/agent-preflight/releases/latest)
 [![Go Reference](https://pkg.go.dev/badge/github.com/Amirhosseing/agent-preflight.svg)](https://pkg.go.dev/github.com/Amirhosseing/agent-preflight)
 
@@ -54,7 +55,7 @@ The default catalog has **20 rules** across MCP and agent settings:
 - `agent/risky-hook-command`
 - `agent/broad-additional-directories`
 
-Run `agent-preflight rules` for the full catalog, or `agent-preflight explain <rule-id>` for one rule with its upstream reference. See [docs/rules.md](docs/rules.md).
+Run `agent-preflight rules` for the full catalog, or `agent-preflight explain <rule-id>` for one rule with its upstream reference. See [docs/rules.md](docs/rules.md) or the searchable [docs site](https://amirhosseing.github.io/agent-preflight/).
 
 ## Quick start
 
@@ -123,6 +124,16 @@ Inputs: `path`, `home`, `baseline`, `fail-on`, `format`, `sarif-output`, `github
 Outputs: `findings`, `errors`, `warnings`, `notes`, `files`, `sarif-file`.
 
 The action emits inline GitHub annotations for findings by default.
+
+## Pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/Amirhosseing/agent-preflight
+    rev: v0.1.0
+    hooks:
+      - id: agent-preflight
+```
 
 ## Example
 
