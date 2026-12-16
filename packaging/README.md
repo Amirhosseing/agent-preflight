@@ -43,8 +43,11 @@ Invoke-WebRequest https://github.com/Amirhosseing/agent-preflight/releases/downl
 ```
 
 Both scripts verify the downloaded binary against the release `SHA256SUMS`.
-The release workflow stages `install.sh` and `install.ps1` as release assets,
-refreshes the Homebrew formula and Scoop bucket from `SHA256SUMS` after
-publishing a tag, and CI smoke-tests the installers on Linux, macOS and Windows.
+`latest` is resolved by following the GitHub `releases/latest` redirect, so
+shared CI/NAT addresses do not hit unauthenticated API rate limits; both scripts
+also accept `GITHUB_TOKEN`/`GH_TOKEN` as an API fallback. The release workflow
+stages `install.sh` and `install.ps1` as release assets, refreshes the Homebrew
+formula and Scoop bucket from `SHA256SUMS` after publishing a tag, and CI
+smoke-tests the installers on Linux, macOS and Windows.
 The Homebrew formula uses `livecheck` with the GitHub latest-release strategy,
 and the Scoop `autoupdate` block reads hashes from the release `SHA256SUMS`.

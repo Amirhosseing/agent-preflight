@@ -20,8 +20,23 @@ case "$arch" in
   *) echo "unsupported architecture: $arch" >&2; exit 1 ;;
 esac
 
+resolve_latest_version() {
+  # Follow the releases/latest redirect first; this avoids unauthenticated
+  # GitHub API rate limits on shared CI and NAT addresses.
+  resolved="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null || true)"
+  case "$resolved" in
+    */releases/tag/*) printf '%s\n' "${resolved##*/}"; return 0 ;;
+  esac
+  token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+  if [ -n "$token" ]; then
+    curl -fsSL -H "Authorization: Bearer $token" "https://api.github.com/repos/$REPO/releases/latest"
+  else
+    curl -fsSL "https://api.github.com/repos/$REPO/releases/latest"
+  fi | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1
+}
+
 if [ "$VERSION" = "latest" ]; then
-  VERSION="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+  VERSION="$(resolve_latest_version)"
 fi
 if [ -z "$VERSION" ]; then echo "could not determine latest version" >&2; exit 1; fi
 ver="${VERSION#v}"
