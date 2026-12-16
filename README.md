@@ -153,7 +153,7 @@ agent-preflight baseline -prune .agent-preflight-baseline.json -output .agent-pr
 ## GitHub Action
 
 Available on the [GitHub Marketplace](https://github.com/marketplace/actions/agent-preflight-security).
-Use `@v0` for the latest 0.x release, or pin an exact tag such as `@v0.2.0`.
+Use `@v0` for the latest 0.x release, or pin an exact tag such as `@v0.2.1`.
 
 Docker action (Linux runners):
 
@@ -224,7 +224,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 ```yaml
 repos:
   - repo: https://github.com/Amirhosseing/agent-preflight
-    rev: v0.2.0
+    rev: v0.2.1
     hooks:
       - id: agent-preflight
 ```

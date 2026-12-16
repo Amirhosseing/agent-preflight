@@ -13,7 +13,7 @@ import (
 	"github.com/Amirhosseing/agent-preflight/internal/agentpreflight"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 
 const usage = `agent-preflight - offline config preflight for AI coding agents and MCP servers
 
