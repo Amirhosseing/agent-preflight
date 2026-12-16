@@ -4,7 +4,12 @@ package agentpreflight
 // returns all findings. When includeHome is set, known user-level configs are
 // included in addition to the repository path.
 func Run(path string, includeHome bool) (Report, error) {
-	files, err := Discover(path, includeHome)
+	return RunOptions(path, Options{IncludeHome: includeHome})
+}
+
+// RunOptions is Run with discovery filtering.
+func RunOptions(path string, opts Options) (Report, error) {
+	files, err := DiscoverOptions(path, opts)
 	if err != nil {
 		return Report{}, err
 	}

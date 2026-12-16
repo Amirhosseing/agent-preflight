@@ -28,7 +28,13 @@ Unlike MCP/skill scanners that execute or contact untrusted servers, Agent Prefl
 | Codex CLI | `.codex/config.toml`, `~/.codex/config.toml`, `$CODEX_HOME/config.toml` |
 | Gemini CLI | `.gemini/settings.json`, `~/.gemini/settings.json` |
 | Cline | `cline_mcp_settings.json` in VS Code `globalStorage/saoudrizwan.claude-dev/settings/` (Linux, macOS and Windows user data dirs) |
+| Roo Code | `cline_mcp_settings.json` in `globalStorage/rooveterinaryinc.roo-cline/settings/` |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` (user), `mcp_config.json` (workspace) |
+| Zed | `~/.config/zed/settings.json`, `~/Library/Application Support/Zed/settings.json`, `%APPDATA%\Zed\settings.json` |
+| Continue | `~/.continue/config.json` |
+| Kiro | `~/.kiro/settings/mcp.json` |
+| Amazon Q | `~/.aws/amazonq/mcp.json` |
+| OpenCode | `~/.config/opencode/opencode.json`, project `opencode.json` |
 
 JSONC (comments and trailing commas) is supported. Codex TOML (`[mcp_servers.<name>]`) is supported.
 Agent settings checks also cover Gemini `general.defaultApprovalMode`, `security.disableYoloMode`, `security.toolSandboxing` and `mcp.allowed` wildcards, plus Codex `approval_policy`, `sandbox_mode` and `sandbox_workspace_write.network_access`.
@@ -99,12 +105,47 @@ agent-preflight check -path . -format json
 
 Exit codes: `0` clean, `1` findings at or above `-fail-on` (default `error`), `2` usage or parse/discovery error.
 
-## Baseline for existing findings
+## Workflow controls
 
-Generate a baseline with expiry, then use it in CI and get warned before it expires:
+Commit policy defaults instead of repeating flags:
+
+```yaml
+# .agent-preflight.yaml
+fail-on: warning
+profile: hardened            # baseline=error, hardened=warning, strict=note
+exclude:
+  - vendor/**
+  - testdata/**
+baseline: .agent-preflight-baseline.json
+changed-only: true
+since: origin/main
+allow-empty: true
+```
 
 ```sh
-agent-preflight baseline -path . -days 30 -reason "SEC-123 accepted" -output .agent-preflight-baseline.json
+agent-preflight check -path . -changed-only -since origin/main
+agent-preflight check -path . -exclude 'vendor/**,testdata/**'
+agent-preflight doctor -path .            # show discovered files, kinds and servers
+agent-preflight doctor -path . -format json
+```
+
+Inline waivers avoid regenerating a baseline for one accepted finding:
+
+```jsonc
+// agent-preflight:ignore mcp/remote-plain-http owner=@platform reason="internal" expires=2027-01-01
+{"url": "http://mcp.internal.example"}
+```
+
+`agent-preflight:ignore-file RULE-ID` accepts a rule for the whole file. Use `*` as
+the rule ID to accept every rule. Expired directives stop suppressing and are
+reported on stderr.
+
+## Baseline for existing findings
+
+Generate a baseline with expiry, owner and a reason, then use it in CI and get warned before it expires:
+
+```sh
+agent-preflight baseline -path . -days 30 -owner @platform -reason "SEC-123 accepted" -output .agent-preflight-baseline.json
 agent-preflight check -path . -baseline .agent-preflight-baseline.json -warn-days 14
 agent-preflight baseline -prune .agent-preflight-baseline.json -output .agent-preflight-baseline.json
 ```
@@ -112,6 +153,9 @@ agent-preflight baseline -prune .agent-preflight-baseline.json -output .agent-pr
 ## GitHub Action
 
 Available on the [GitHub Marketplace](https://github.com/marketplace/actions/agent-preflight-security).
+Use `@v0` for the latest 0.x release, or pin an exact tag such as `@v0.2.0`.
+
+Docker action (Linux runners):
 
 ```yaml
 name: Agent security preflight
@@ -127,7 +171,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: preflight
-        uses: Amirhosseing/agent-preflight@v0.1.1
+        uses: Amirhosseing/agent-preflight@v0
         with:
           path: .
           fail-on: error
@@ -139,17 +183,48 @@ jobs:
           sarif_file: ${{ steps.preflight.outputs.sarif-file }}
 ```
 
-Inputs: `path`, `home`, `baseline`, `fail-on`, `format`, `sarif-output`, `github-summary`, `github-output`, `annotations`, `allow-empty`.
+Composite action (Linux, macOS and Windows runners; no Docker), with an
+optional sticky pull request comment:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+
+steps:
+  - uses: actions/checkout@v4
+  - uses: Amirhosseing/agent-preflight/composite@v0
+    with:
+      path: .
+      comment: "true"
+      fail-on: error
+```
+
+Inputs: `path`, `home`, `baseline`, `fail-on`, `format`, `sarif-output`, `github-summary`, `github-output`, `annotations`, `allow-empty`, `exclude`, `changed-only`, `since`; composite adds `comment`.
 Outputs: `findings`, `errors`, `warnings`, `notes`, `files`, `sarif-file`.
 
 The action emits inline GitHub annotations for findings by default.
+
+## Release verification
+
+Releases include `SHA256SUMS`, `SHA256SUMS.sigstore.json` and a CycloneDX SBOM.
+Verify a download with cosign keyless verification:
+
+```sh
+cosign verify-blob \
+  --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity-regexp 'https://github.com/Amirhosseing/agent-preflight/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+```
 
 ## Pre-commit
 
 ```yaml
 repos:
   - repo: https://github.com/Amirhosseing/agent-preflight
-    rev: v0.1.1
+    rev: v0.2.0
     hooks:
       - id: agent-preflight
 ```

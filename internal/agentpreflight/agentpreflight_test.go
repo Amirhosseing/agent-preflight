@@ -142,7 +142,13 @@ func TestHomeAndClineCandidates(t *testing.T) {
 		".codeium/windsurf/mcp_config.json",
 		"Code/User/mcp.json",
 		"globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
+		"globalStorage/rooveterinaryinc.roo-cline/settings/cline_mcp_settings.json",
 		".config/Claude/claude_desktop_config.json",
+		".config/zed/settings.json",
+		".continue/config.json",
+		".config/opencode/opencode.json",
+		".kiro/settings/mcp.json",
+		".aws/amazonq/mcp.json",
 	} {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("home candidates missing %q:\n%s", want, joined)
@@ -151,6 +157,17 @@ func TestHomeAndClineCandidates(t *testing.T) {
 	mcp, agent, ok := classifyPath("/home/user/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json")
 	if !ok || !mcp || agent {
 		t.Fatalf("Cline config classification: mcp=%v agent=%v ok=%v", mcp, agent, ok)
+	}
+	for path, wantAgent := range map[string]bool{
+		"/home/user/.config/zed/settings.json": true,
+		"/home/user/.continue/config.json":     true,
+		"/repo/opencode.json":                  true,
+		"/home/user/.kiro/settings/mcp.json":   false,
+	} {
+		mcp, agent, ok := classifyPath(path)
+		if !ok || !mcp || agent != wantAgent {
+			t.Fatalf("%s classification: mcp=%v agent=%v ok=%v, want agent=%v", path, mcp, agent, ok, wantAgent)
+		}
 	}
 }
 

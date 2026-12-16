@@ -22,63 +22,7 @@ var skipDirs = map[string]bool{
 // When includeHome is set, known user-level configs in the home directory are
 // included as well.
 func Discover(path string, includeHome bool) ([]string, error) {
-	if path == "" {
-		path = "."
-	}
-	info, err := os.Stat(path)
-	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", path, err)
-	}
-	seen := map[string]bool{}
-	var files []string
-	add := func(p string) {
-		abs, err := filepath.Abs(p)
-		if err != nil {
-			abs = p
-		}
-		if seen[abs] {
-			return
-		}
-		seen[abs] = true
-		files = append(files, p)
-	}
-	if !info.IsDir() {
-		if _, _, ok := classifyPath(path); ok {
-			add(path)
-		} else if sniffMCPFile(path) {
-			add(path)
-		} else {
-			return nil, fmt.Errorf("%s is not a recognized agent or MCP configuration file", path)
-		}
-	} else {
-		err := filepath.WalkDir(path, func(p string, d os.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if d.IsDir() {
-				if p != path && skipDirs[d.Name()] {
-					return filepath.SkipDir
-				}
-				return nil
-			}
-			if _, _, ok := classifyPath(p); ok {
-				add(p)
-			}
-			return nil
-		})
-		if err != nil {
-			return nil, err
-		}
-	}
-	if includeHome {
-		for _, p := range homeConfigFiles() {
-			if st, err := os.Stat(p); err == nil && !st.IsDir() {
-				add(p)
-			}
-		}
-	}
-	sort.Strings(files)
-	return files, nil
+	return DiscoverOptions(path, Options{IncludeHome: includeHome})
 }
 
 func classifyPath(path string) (mcp, agent, ok bool) {
@@ -89,11 +33,21 @@ func classifyPath(path string) (mcp, agent, ok bool) {
 	switch base {
 	case ".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json", "cline_mcp_settings.json":
 		return true, false, true
+	case "opencode.json", ".opencode.json":
+		return true, true, true
 	case ".claude.json":
 		return true, true, true
 	case "settings.json", "settings.local.json":
 		if strings.Contains(dir, "/.claude") || strings.HasSuffix(dir, ".claude") ||
-			strings.Contains(dir, "/.gemini") || strings.HasSuffix(dir, ".gemini") {
+			strings.Contains(dir, "/.gemini") || strings.HasSuffix(dir, ".gemini") ||
+			strings.Contains(dir, "/.zed") || strings.HasSuffix(dir, "/zed") ||
+			strings.Contains(dir, "application support/zed") ||
+			strings.Contains(dir, "/code/user") ||
+			strings.Contains(dir, "\\code\\user") {
+			return true, true, true
+		}
+	case "config.json":
+		if strings.Contains(dir, "/.continue") || strings.HasSuffix(dir, ".continue") {
 			return true, true, true
 		}
 	case "config.toml":
@@ -127,14 +81,31 @@ func homeConfigFiles() []string {
 		// VS Code user-level MCP config and Cline's extension storage.
 		filepath.Join(home, ".config", "Code", "User", "mcp.json"),
 		filepath.Join(home, "Library", "Application Support", "Code", "User", "mcp.json"),
+		filepath.Join(home, ".config", "Code", "User", "settings.json"),
+		filepath.Join(home, "Library", "Application Support", "Code", "User", "settings.json"),
 		filepath.Join(home, ".config", "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
 		filepath.Join(home, "Library", "Application Support", "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
+		filepath.Join(home, ".config", "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline", "settings", "cline_mcp_settings.json"),
+		filepath.Join(home, "Library", "Application Support", "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline", "settings", "cline_mcp_settings.json"),
+		// Zed, Continue and OpenCode.
+		filepath.Join(home, ".config", "zed", "settings.json"),
+		filepath.Join(home, "Library", "Application Support", "Zed", "settings.json"),
+		filepath.Join(home, ".continue", "config.json"),
+		filepath.Join(home, ".config", "opencode", "opencode.json"),
+		filepath.Join(home, "Library", "Application Support", "opencode", "opencode.json"),
+		// Kiro and Amazon Q user MCP configs.
+		filepath.Join(home, ".kiro", "settings", "mcp.json"),
+		filepath.Join(home, ".aws", "amazonq", "mcp.json"),
 	}
 	if appData := os.Getenv("APPDATA"); appData != "" {
 		paths = append(paths,
 			filepath.Join(appData, "Claude", "claude_desktop_config.json"),
 			filepath.Join(appData, "Code", "User", "mcp.json"),
+			filepath.Join(appData, "Code", "User", "settings.json"),
 			filepath.Join(appData, "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
+			filepath.Join(appData, "Code", "User", "globalStorage", "rooveterinaryinc.roo-cline", "settings", "cline_mcp_settings.json"),
+			filepath.Join(appData, "Zed", "settings.json"),
+			filepath.Join(appData, "opencode", "opencode.json"),
 		)
 	}
 	if codexHome := os.Getenv("CODEX_HOME"); codexHome != "" {
