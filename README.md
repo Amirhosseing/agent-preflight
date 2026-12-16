@@ -8,7 +8,7 @@
 
 **Offline config preflight for AI coding agents and MCP servers.**
 
-Agent Preflight checks Claude Code, Claude Desktop, Cursor, VS Code, Codex, Gemini CLI and Cline/Windsurf configuration before AI agents or MCP servers run. It finds dangerous launch and permission settings, unsafe MCP transports, literal credentials, overbroad filesystem access and supply-chain risks — without starting a server, executing a hook, or making a network request.
+Agent Preflight checks Claude Code, Claude Desktop, Cursor, VS Code, Codex, Gemini CLI, Cline/Windsurf, Zed, Continue, Kiro, Amazon Q, Roo Code and OpenCode configuration before AI agents or MCP servers run. It finds dangerous launch and permission settings, unsafe MCP transports, literal credentials, overbroad filesystem access and supply-chain risks — without starting a server, executing a hook, or making a network request.
 
 ```sh
 agent-preflight check -path .
