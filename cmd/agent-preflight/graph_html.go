@@ -49,20 +49,16 @@ code{font-family:ui-monospace,Consolas,monospace;color:#bfe3ff}
 	for _, s := range g.Servers {
 		hosts += len(s.Endpoints)
 	}
-	errors, warnings := 0, 0
-	for _, r := range g.Risks {
-		if r.Severity == agentpreflight.SeverityError {
-			errors++
-		} else {
-			warnings++
-		}
+	sensitive := 0
+	for _, s := range g.Servers {
+		sensitive += len(s.SensitivePaths)
 	}
 	fmt.Fprintf(&b, `<div class="grid">
 <div class="card"><strong>%d</strong><span>servers</span></div>
 <div class="card"><strong>%d</strong><span>network endpoints</span></div>
-<div class="card"><strong>%d</strong><span>high-risk findings</span></div>
+<div class="card"><strong>%d</strong><span>sensitive paths</span></div>
 <div class="card"><strong>%d</strong><span>derived risks</span></div>
-</div>`, len(g.Servers), hosts, errors, len(g.Risks))
+</div>`, len(g.Servers), hosts, sensitive, len(g.Risks))
 	if len(g.Risks) > 0 {
 		b.WriteString(`<h2>Blast-radius risks</h2><table><thead><tr><th>Severity</th><th>Risk</th><th>Server</th><th>Detail</th></tr></thead><tbody>`)
 		for _, risk := range g.Risks {

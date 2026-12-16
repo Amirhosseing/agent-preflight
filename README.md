@@ -16,6 +16,8 @@ agent-preflight check -path .
 
 Unlike MCP/skill scanners that execute or contact untrusted servers, Agent Preflight is a **zero-execution CI gate**. It is safe to run on pull requests, untrusted repositories and air-gapped machines.
 
+![Agent Preflight check output showing unsafe agent and MCP settings](docs/assets/terminal-check.png)
+
 ## What it covers
 
 | Client / format | Files detected |
@@ -144,6 +146,8 @@ reported on stderr.
 
 Agent Preflight also turns the same discovered configs into planning artifacts.
 
+![Agent Preflight planning commands](docs/assets/terminal-planning.png)
+
 **Capability graph and blast radius** — see what each server can actually reach,
 then render it as text, Markdown, JSON or a standalone HTML report:
 
@@ -151,6 +155,8 @@ then render it as text, Markdown, JSON or a standalone HTML report:
 agent-preflight graph -path . -format html -output agent-graph.html
 agent-preflight graph -path . -format markdown
 ```
+
+![Agent capability graph with blast-radius risks and capability badges](docs/assets/capability-graph.png)
 
 **AI-BOM / asset inventory** — emit a deterministic CycloneDX 1.6 BOM with
 agents, MCP servers, package purls and model references:
