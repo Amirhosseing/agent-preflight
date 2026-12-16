@@ -33,6 +33,7 @@ def render_formula(text: str, version: str, sums: dict[str, str]) -> str:
     text = re.sub(r'(?m)^(\s*version\s+)"[^"]+"', rf'\g<1>"{version}"', text)
     text = re.sub(r'(releases/download/)v[^/]+/', rf'\g<1>v{version}/', text)
     text = re.sub(r'agent-preflight_[0-9A-Za-z.+-]+_([a-z0-9_]+)', rf'agent-preflight_{version}_\1', text)
+    text = re.sub(r'agent-preflight_[0-9A-Za-z.+-]+_\*', 'agent-preflight_*', text)
     text = re.sub(r'"agent-preflight [0-9A-Za-z.+-]+"', f'"agent-preflight {version}"', text)
     lines = text.splitlines()
     for i, line in enumerate(lines):

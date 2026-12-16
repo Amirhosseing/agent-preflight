@@ -23,6 +23,7 @@ h1{color:var(--heading);font-size:clamp(30px,4vw,48px);line-height:1.1;letter-sp
 .btn:hover{text-decoration:none;border-color:var(--cyan)}
 .btn.primary{background:var(--cyan);border-color:var(--cyan);color:#07111f}
 .install{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13px;color:var(--cyan-soft)}
+.install-alt{color:var(--muted);font-size:13px;margin:10px 0 0}
 .hero-img{width:100%;height:auto;border:1px solid var(--border);border-radius:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:8px;padding-bottom:28px}
 .stats div{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px}

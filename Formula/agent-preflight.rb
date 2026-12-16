@@ -25,7 +25,7 @@ class AgentPreflight < Formula
   end
 
   def install
-    bin.install Dir["agent-preflight_0.1.0_*"].first => "agent-preflight"
+    bin.install Dir["agent-preflight_*"].first => "agent-preflight"
   end
 
   test do
