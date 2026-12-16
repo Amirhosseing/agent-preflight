@@ -65,10 +65,10 @@ func checkMCP(sc ParsedConfig, server MCPServer) []Finding {
 				"use an absolute http(s) URL with a host"))
 		} else {
 			host := strings.ToLower(u.Hostname())
-			if u.User != nil {
+			if u.User != nil || urlHasCredentialQuery(u) {
 				findings = append(findings, newFinding("mcp/url-credentials", file, line, name, SeverityError,
 					fmt.Sprintf("MCP server %q embeds credentials in its URL", name),
-					"remove user:password from the URL and use a headers environment reference or OAuth"))
+					"remove userinfo or credential query parameters and use a headers environment reference or OAuth"))
 			}
 			if kind, detail := metadataAddress(host); kind == "metadata" {
 				findings = append(findings, newFinding("mcp/metadata-endpoint", file, line, name, SeverityError,
@@ -194,11 +194,27 @@ func isLoopbackHost(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+func urlHasCredentialQuery(u *url.URL) bool {
+	for key, values := range u.Query() {
+		k := strings.ToLower(strings.ReplaceAll(key, "-", "_"))
+		switch k {
+		case "token", "access_token", "api_key", "apikey", "key", "secret", "password", "client_secret", "sig", "signature":
+			for _, v := range values {
+				if !isDynamicValue(v) && strings.TrimSpace(v) != "" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 func hasRemoteAuth(raw map[string]any, headers map[string]string) bool {
 	for key := range headers {
 		k := strings.ToLower(strings.ReplaceAll(key, "_", "-"))
-		switch k {
-		case "authorization", "proxy-authorization", "x-api-key", "api-key", "x-auth-token", "x-access-token", "cookie":
+		if k == "authorization" || k == "proxy-authorization" || k == "cookie" ||
+			strings.Contains(k, "auth") || strings.Contains(k, "token") ||
+			strings.Contains(k, "api-key") || strings.HasSuffix(k, "-key") || strings.HasSuffix(k, "_key") {
 			return true
 		}
 	}
@@ -460,9 +476,15 @@ func launchSpec(command string, args []string) (kind, spec string) {
 				skipNext = false
 				continue
 			}
+			if arg == "-p" || arg == "--package" || arg == "--from" || arg == "--spec" {
+				if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+					return base, args[i+1]
+				}
+				continue
+			}
 			if strings.HasPrefix(arg, "-") {
 				switch arg {
-				case "-p", "--package", "--from", "--registry", "--cache", "--node-options":
+				case "--registry", "--cache", "--node-options":
 					skipNext = true
 				}
 				continue
@@ -513,9 +535,11 @@ func specPinned(kind, spec string) bool {
 		if strings.Contains(spec, "@sha256:") {
 			return true
 		}
-		last := spec[strings.LastIndex(spec, "/")+1:]
-		if i := strings.LastIndex(last, ":"); i >= 0 {
-			tag := last[i+1:]
+		// A registry host may contain a port (localhost:5000/image); only a
+		// colon after the final slash is an image tag.
+		lastSlash := strings.LastIndex(spec, "/")
+		if i := strings.LastIndex(spec, ":"); i > lastSlash {
+			tag := spec[i+1:]
 			return tag != "" && tag != "latest"
 		}
 		return false

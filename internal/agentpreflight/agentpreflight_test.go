@@ -86,6 +86,92 @@ func TestDiscoverAndJSONC(t *testing.T) {
 	}
 }
 
+func TestLaunchPinningAndRegistryPort(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		command string
+		args    []string
+		kind    string
+		spec    string
+		pinned  bool
+	}{
+		{"npx", []string{"-y", "@modelcontextprotocol/server-filesystem@1.2.3", "."}, "npx", "@modelcontextprotocol/server-filesystem@1.2.3", true},
+		{"npx", []string{"-y", "@modelcontextprotocol/server-filesystem", "."}, "npx", "@modelcontextprotocol/server-filesystem", false},
+		{"npx", []string{"--package", "@scope/pkg@1.2.3", "cmd"}, "npx", "@scope/pkg@1.2.3", true},
+		{"uvx", []string{"--from", "pkg@1.0.0", "tool"}, "uvx", "pkg@1.0.0", true},
+		{"docker", []string{"run", "--rm", "localhost:5000/team/image", "cmd"}, "docker run", "localhost:5000/team/image", false},
+		{"docker", []string{"run", "localhost:5000/team/image:1.2.3", "cmd"}, "docker run", "localhost:5000/team/image:1.2.3", true},
+		{"docker", []string{"run", "alpine@sha256:" + strings.Repeat("a", 64), "true"}, "docker run", "alpine@sha256:" + strings.Repeat("a", 64), true},
+	}
+	for _, tc := range tests {
+		kind, spec := launchSpec(tc.command, tc.args)
+		if kind != tc.kind || spec != tc.spec {
+			t.Fatalf("launchSpec(%s, %v) = %q,%q want %q,%q", tc.command, tc.args, kind, spec, tc.kind, tc.spec)
+		}
+		if got := specPinned(kind, spec); got != tc.pinned {
+			t.Errorf("specPinned(%q,%q)=%v, want %v", kind, spec, got, tc.pinned)
+		}
+	}
+}
+
+func TestURLQueryCredentialAndDynamicHeader(t *testing.T) {
+	t.Parallel()
+	raw := []byte(`{"mcpServers":{"bad":{"url":"https://mcp.example.com/mcp?token=lit"},"good":{"url":"https://mcp.example.com/mcp","headers":{"Authorization":"Bearer ${TOKEN}"}}}}`)
+	cfg, err := Load(writeTempConfig(t, raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string][]Finding{}
+	for _, server := range cfg.Servers {
+		byName[server.Name] = checkMCP(cfg, server)
+	}
+	if !hasRule(byName["bad"], "mcp/url-credentials") {
+		t.Fatalf("query credential was not flagged: %+v", byName["bad"])
+	}
+	for _, f := range byName["good"] {
+		if f.RuleID == "mcp/plaintext-secret" || f.RuleID == "mcp/remote-unauthenticated" {
+			t.Fatalf("dynamic header was a false positive: %+v", f)
+		}
+	}
+}
+
+func TestHomeAndClineCandidates(t *testing.T) {
+	t.Parallel()
+	joined := filepath.ToSlash(strings.Join(homeConfigFiles(), "\n"))
+	for _, want := range []string{
+		".codeium/windsurf/mcp_config.json",
+		"Code/User/mcp.json",
+		"globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
+		".config/Claude/claude_desktop_config.json",
+	} {
+		if !strings.Contains(joined, want) {
+			t.Fatalf("home candidates missing %q:\n%s", want, joined)
+		}
+	}
+	mcp, agent, ok := classifyPath("/home/user/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json")
+	if !ok || !mcp || agent {
+		t.Fatalf("Cline config classification: mcp=%v agent=%v ok=%v", mcp, agent, ok)
+	}
+}
+
+func hasRule(findings []Finding, id string) bool {
+	for _, f := range findings {
+		if f.RuleID == id {
+			return true
+		}
+	}
+	return false
+}
+
+func writeTempConfig(t *testing.T, raw []byte) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), ".mcp.json")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 func TestOutputFormats(t *testing.T) {
 	t.Parallel()
 	report := Report{

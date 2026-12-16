@@ -56,3 +56,21 @@ jobs:
             gh release create "$tag" --title "$tag" --generate-notes
           fi
           gh release upload "$tag" dist/* --clobber
+      - name: Update package manifests
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/update_packaging.py --version "${TAG#v}" --sums dist/SHA256SUMS
+          if git diff --quiet -- Formula/agent-preflight.rb bucket/agent-preflight.json; then
+            echo "package manifests already up to date"
+            exit 0
+          fi
+          git add Formula/agent-preflight.rb bucket/agent-preflight.json
+          git commit -m "chore: update package manifests for ${TAG}"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

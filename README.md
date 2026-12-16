@@ -62,7 +62,21 @@ Run `agent-preflight rules` for the full catalog, or `agent-preflight explain <r
 Requires Go 1.27.5+ or Docker.
 
 ```sh
+# Go install
 go install github.com/Amirhosseing/agent-preflight/cmd/agent-preflight@latest
+
+# Homebrew (macOS/Linux; the repo is also a tap)
+brew tap Amirhosseing/agent-preflight https://github.com/Amirhosseing/agent-preflight
+brew install agent-preflight
+
+# Scoop (Windows; the repo is also a bucket)
+scoop bucket add agent-preflight https://github.com/Amirhosseing/agent-preflight
+scoop install agent-preflight
+
+# install scripts
+curl -fsSL https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.sh | sh
+irm https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.ps1 | iex
+
 agent-preflight check -path .
 ```
 

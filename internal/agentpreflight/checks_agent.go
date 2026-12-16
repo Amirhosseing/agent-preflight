@@ -37,6 +37,39 @@ func checkAgent(sc ParsedConfig) []Finding {
 			"autoAccept is enabled; tool calls and edits execute without confirmation",
 			"disable autoAccept for repositories that contain untrusted content or pull requests"))
 	}
+	if general, ok := root["general"].(map[string]any); ok {
+		if mode, ok := general["defaultApprovalMode"].(string); ok {
+			switch strings.ToLower(strings.TrimSpace(mode)) {
+			case "auto_edit":
+				findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, mode), "", SeverityWarning,
+					"general.defaultApprovalMode is auto_edit; file edits are auto-approved",
+					"use default or plan mode unless this workspace is intentionally automated"))
+			case "yolo":
+				findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, mode), "", SeverityError,
+					"general.defaultApprovalMode is yolo; every tool action is auto-approved",
+					"remove YOLO mode and require approval for sensitive tools"))
+			}
+		}
+	}
+	if security, ok := root["security"].(map[string]any); ok {
+		if v, ok := security["disableYoloMode"].(bool); ok && !v {
+			findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, "disableYoloMode"), "", SeverityWarning,
+				"security.disableYoloMode is false; YOLO mode can still be enabled by a flag",
+				"set security.disableYoloMode=true in repositories that should never auto-approve every action"))
+		}
+		if v, ok := security["toolSandboxing"].(bool); ok && !v {
+			findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, "toolSandboxing"), "", SeverityWarning,
+				"security.toolSandboxing is false; tools run outside the tool-level sandbox",
+				"enable tool sandboxing for untrusted repositories and MCP servers"))
+		}
+	}
+	if workspace, ok := root["sandbox_workspace_write"].(map[string]any); ok {
+		if v, ok := workspace["network_access"].(bool); ok && v {
+			findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, "network_access"), "", SeverityWarning,
+				"sandbox_workspace_write.network_access is enabled; sandboxed commands can reach the network",
+				"disable network access unless the task explicitly needs it"))
+		}
+	}
 	if mode, ok := root["sandbox_mode"].(string); ok && strings.EqualFold(strings.TrimSpace(mode), "danger-full-access") {
 		findings = append(findings, newFinding("agent/unsafe-mode", file, lineForToken(sc.Raw, mode), "", SeverityError,
 			"sandbox_mode is danger-full-access; the agent can read and modify the whole host",
@@ -84,6 +117,15 @@ func checkAgent(sc ParsedConfig) []Finding {
 				findings = append(findings, newFinding("agent/auto-approve-all-mcp", file, lineForToken(sc.Raw, name), "", SeverityWarning,
 					"enabledMcpjsonServers contains a wildcard/empty entry that approves every project MCP server",
 					"list reviewed project MCP server names explicitly"))
+			}
+		}
+	}
+	if mcp, ok := root["mcp"].(map[string]any); ok {
+		for _, name := range anyStringList(mcp["allowed"]) {
+			if strings.TrimSpace(name) == "*" {
+				findings = append(findings, newFinding("agent/auto-approve-all-mcp", file, lineForToken(sc.Raw, name), "", SeverityWarning,
+					"mcp.allowed contains '*' and allows every MCP server",
+					"list reviewed MCP server names explicitly"))
 			}
 		}
 	}

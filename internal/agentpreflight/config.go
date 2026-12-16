@@ -121,10 +121,24 @@ func homeConfigFiles() []string {
 		filepath.Join(home, ".codex", "config.toml"),
 		filepath.Join(home, ".gemini", "settings.json"),
 		filepath.Join(home, ".codeium", "windsurf", "mcp_config.json"),
+		// Claude Desktop on Linux and macOS.
+		filepath.Join(home, ".config", "Claude", "claude_desktop_config.json"),
 		filepath.Join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json"),
+		// VS Code user-level MCP config and Cline's extension storage.
+		filepath.Join(home, ".config", "Code", "User", "mcp.json"),
+		filepath.Join(home, "Library", "Application Support", "Code", "User", "mcp.json"),
+		filepath.Join(home, ".config", "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
+		filepath.Join(home, "Library", "Application Support", "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
 	}
 	if appData := os.Getenv("APPDATA"); appData != "" {
-		paths = append(paths, filepath.Join(appData, "Claude", "claude_desktop_config.json"))
+		paths = append(paths,
+			filepath.Join(appData, "Claude", "claude_desktop_config.json"),
+			filepath.Join(appData, "Code", "User", "mcp.json"),
+			filepath.Join(appData, "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"),
+		)
+	}
+	if codexHome := os.Getenv("CODEX_HOME"); codexHome != "" {
+		paths = append(paths, filepath.Join(codexHome, "config.toml"))
 	}
 	return paths
 }
