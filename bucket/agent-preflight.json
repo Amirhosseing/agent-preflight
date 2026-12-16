@@ -1,16 +1,16 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline security checks for AI coding agents and MCP servers",
   "homepage": "https://github.com/Amirhosseing/agent-preflight",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_windows_amd64.exe#/agent-preflight.exe",
-      "hash": "e1bbde8c45eb2cedd44895f410d692555c1a202076952bb85b5c27f3165ab6f5"
+      "url": "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_windows_amd64.exe#/agent-preflight.exe",
+      "hash": "cad1d674c3cbd05e46b87b2805a2ec84f6993c89a56394299fbaf50c9599f0bf"
     },
     "arm64": {
-      "url": "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_windows_arm64.exe#/agent-preflight.exe",
-      "hash": "974dfdb0673d7e1da273c961bc0c45825c70f14040960f0909840407cf6ab9cf"
+      "url": "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_windows_arm64.exe#/agent-preflight.exe",
+      "hash": "c122045f6ee431831887e17b5c9dae9812a1db57f542dfcbd75028d85f629381"
     }
   },
   "bin": "agent-preflight.exe",

@@ -1,26 +1,26 @@
 class AgentPreflight < Formula
   desc "Offline security checks for AI coding agents and MCP servers"
   homepage "https://github.com/Amirhosseing/agent-preflight"
-  version "0.1.0"
+  version "0.1.1"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_darwin_arm64"
-      sha256 "4eb6f3752009e0432995e65d21a464ba368ab7023e141b58bd4b8f00780c0c2b"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_darwin_arm64"
+      sha256 "082496ca2ffa0b3ca67153be9af9b933c5c4364ed5ab032f0030d0905e162541"
     else
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_darwin_amd64"
-      sha256 "035b18894132f791b58da10d49a634b39c8b2b9a0d8af54bbde9c1e8a738bad2"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_darwin_amd64"
+      sha256 "1f762655f7dcf8da92ae0020d748674c2be03b97718d0f1e65ec811171b77176"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_linux_arm64"
-      sha256 "0e4990854045a697eed3fcc0048ebe9adcee6727b3706ac194cc0cc110af0204"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_linux_arm64"
+      sha256 "34cfa5d1790bf2a24429b2fd720bdb13c07f7d112e2711fc0c2ac1441ed3289a"
     else
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.0/agent-preflight_0.1.0_linux_amd64"
-      sha256 "d982f1fa4889ff496b0a1e19f47cf7591f8b351cde5934ecb9d059e91b7c7a58"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/agent-preflight_0.1.1_linux_amd64"
+      sha256 "50e06af262b4881593e4c1dd4b5bca814286a624bb7ca12d828a14b3781bf29d"
     end
   end
 
@@ -29,6 +29,6 @@ class AgentPreflight < Formula
   end
 
   test do
-    assert_match "agent-preflight 0.1.0", shell_output("#{bin}/agent-preflight version")
+    assert_match "agent-preflight 0.1.1", shell_output("#{bin}/agent-preflight version")
   end
 end
