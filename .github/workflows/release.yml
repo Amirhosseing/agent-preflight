@@ -85,11 +85,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/update_packaging.py --version "${TAG#v}" --sums dist/SHA256SUMS
-          if git diff --quiet -- Formula/agent-preflight.rb bucket/agent-preflight.json; then
+          if git diff --quiet -- Formula/agent-preflight.rb bucket/agent-preflight.json packaging/winget/Amirhosseing.AgentPreflight.yaml; then
             echo "package manifests already up to date"
             exit 0
           fi
-          git add Formula/agent-preflight.rb bucket/agent-preflight.json
+          git add Formula/agent-preflight.rb bucket/agent-preflight.json packaging/winget/Amirhosseing.AgentPreflight.yaml
           git commit -m "chore: update package manifests for ${TAG}"
           git fetch origin main
           git rebase origin/main
