@@ -1,7 +1,7 @@
 class AgentPreflight < Formula
   desc "Offline security checks for AI coding agents and MCP servers"
   homepage "https://github.com/Amirhosseing/agent-preflight"
-  version "0.2.1"
+  version "0.3.0"
   license "MIT"
 
   livecheck do
@@ -11,21 +11,21 @@ class AgentPreflight < Formula
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/agent-preflight_0.2.1_darwin_arm64"
-      sha256 "29cff9b02732143f70e42066330e406830fbe85d32fb833b1be955c5e290d79c"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/agent-preflight_0.3.0_darwin_arm64"
+      sha256 "b9407d3e3ad90340631e0c6759254648f0dc602a4c0cd79ae1377d852890abcd"
     else
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/agent-preflight_0.2.1_darwin_amd64"
-      sha256 "1576ecf0618fc6994c4e682d98ff1d96c47f9fc3e6af2cb89ec0be5e840781c6"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/agent-preflight_0.3.0_darwin_amd64"
+      sha256 "d4c939918fdcee15c4ce871b504e465f4201d815dabec59b57ee4bf9f41bcd33"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/agent-preflight_0.2.1_linux_arm64"
-      sha256 "6e0de8221c1b0ee08debbff540686984f11adbbc783520fdd53a4255d24b7b7d"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/agent-preflight_0.3.0_linux_arm64"
+      sha256 "f5c564c34fa1f3c7802ae863148a9d3053cd2d0dc452a077f51d4d281a97f80b"
     else
-      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.2.1/agent-preflight_0.2.1_linux_amd64"
-      sha256 "8723e4c3d1d4cc571932ed32ad7ce7ea65819fc7663e07daf23672a8f37724e8"
+      url "https://github.com/Amirhosseing/agent-preflight/releases/download/v0.3.0/agent-preflight_0.3.0_linux_amd64"
+      sha256 "886859c83bea36a8f4baa38fbf896c1f94e5adc5e2d6c4eb3647ddee8af36493"
     end
   end
 
@@ -34,6 +34,6 @@ class AgentPreflight < Formula
   end
 
   test do
-    assert_match "agent-preflight 0.2.1", shell_output("#{bin}/agent-preflight version")
+    assert_match "agent-preflight 0.3.0", shell_output("#{bin}/agent-preflight version")
   end
 end
