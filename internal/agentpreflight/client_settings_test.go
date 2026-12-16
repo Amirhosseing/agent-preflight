@@ -7,6 +7,57 @@ import (
 	"testing"
 )
 
+func TestHomeDiscoveryRespectsEnvOverrides(t *testing.T) {
+	home := t.TempDir()
+	appData := t.TempDir()
+	codexHome := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("APPDATA", appData)
+	t.Setenv("CODEX_HOME", codexHome)
+
+	windsurf := filepath.Join(home, ".codeium", "windsurf", "mcp_config.json")
+	cline := filepath.Join(appData, "Code", "User", "globalStorage", "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json")
+	codex := filepath.Join(codexHome, "config.toml")
+	files := map[string]string{
+		windsurf: `{"mcpServers":{}}`,
+		cline:    `{"mcpServers":{}}`,
+		codex:    `[mcp_servers.demo]` + "\n" + `command = "echo"`,
+	}
+	for path, content := range files {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	candidates := map[string]bool{}
+	for _, path := range homeConfigFiles() {
+		candidates[filepath.Clean(path)] = true
+	}
+	for path := range files {
+		if !candidates[filepath.Clean(path)] {
+			t.Fatalf("home candidates missing %s", path)
+		}
+	}
+
+	found, err := Discover(t.TempDir(), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, path := range found {
+		got[filepath.Clean(path)] = true
+	}
+	for path := range files {
+		if !got[filepath.Clean(path)] {
+			t.Fatalf("Discover(includeHome) missing %s; got %v", path, found)
+		}
+	}
+}
+
 func TestGeminiAndCodexSettings(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()

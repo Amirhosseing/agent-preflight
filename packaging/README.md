@@ -25,14 +25,26 @@ and supports both 64-bit and arm64 Windows releases.
 ## Install scripts
 
 ```sh
-# Linux/macOS
+# Linux/macOS (latest release)
 curl -fsSL https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.sh | sh
+
+# or from a specific release asset, pinned to that version
+curl -fsSL https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/install.sh \
+  | AGENT_PREFLIGHT_VERSION=v0.1.1 sh
 ```
 
 ```powershell
-# Windows PowerShell
+# Windows PowerShell (latest release)
 irm https://raw.githubusercontent.com/Amirhosseing/agent-preflight/main/scripts/install.ps1 | iex
+
+# or from a specific release asset, pinned to that version
+Invoke-WebRequest https://github.com/Amirhosseing/agent-preflight/releases/download/v0.1.1/install.ps1 -OutFile install.ps1
+./install.ps1 -Version v0.1.1
 ```
 
-The release workflow refreshes the Homebrew formula and Scoop bucket from the
-release `SHA256SUMS` after publishing a tag.
+Both scripts verify the downloaded binary against the release `SHA256SUMS`.
+The release workflow stages `install.sh` and `install.ps1` as release assets,
+refreshes the Homebrew formula and Scoop bucket from `SHA256SUMS` after
+publishing a tag, and CI smoke-tests the installers on Linux, macOS and Windows.
+The Homebrew formula uses `livecheck` with the GitHub latest-release strategy,
+and the Scoop `autoupdate` block reads hashes from the release `SHA256SUMS`.

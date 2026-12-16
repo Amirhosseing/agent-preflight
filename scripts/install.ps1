@@ -6,9 +6,10 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = "Amirhosseing/agent-preflight"
 $bin = "agent-preflight"
+$headers = @{ "User-Agent" = "agent-preflight-installer" }
 
 if ($Version -eq "latest") {
-  $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest"
+  $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers $headers
   $Version = $release.tag_name
 }
 if (-not $Version) { throw "could not determine latest version" }

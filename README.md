@@ -22,14 +22,16 @@ Unlike MCP/skill scanners that execute or contact untrusted servers, Agent Prefl
 | --- | --- |
 | Claude Code MCP | `.mcp.json` |
 | Claude Code settings | `.claude/settings.json`, `.claude/settings.local.json`, `~/.claude.json` |
-| Claude Desktop | `claude_desktop_config.json` (Linux/macOS/Windows locations) |
+| Claude Desktop | `claude_desktop_config.json` in `~/.config/Claude/` (Linux), `~/Library/Application Support/Claude/` (macOS), `%APPDATA%\Claude\` (Windows) |
 | Cursor | `.cursor/mcp.json`, `~/.cursor/mcp.json` |
-| VS Code | `.vscode/mcp.json` |
-| Codex CLI | `.codex/config.toml`, `~/.codex/config.toml` |
+| VS Code | `.vscode/mcp.json`, user-level `mcp.json` in `~/.config/Code/User/` (Linux), `~/Library/Application Support/Code/User/` (macOS), `%APPDATA%\Code\User\` (Windows) |
+| Codex CLI | `.codex/config.toml`, `~/.codex/config.toml`, `$CODEX_HOME/config.toml` |
 | Gemini CLI | `.gemini/settings.json`, `~/.gemini/settings.json` |
-| Cline / Windsurf | `cline_mcp_settings.json`, `mcp_config.json`, `~/.codeium/windsurf/mcp_config.json` |
+| Cline | `cline_mcp_settings.json` in VS Code `globalStorage/saoudrizwan.claude-dev/settings/` (Linux, macOS and Windows user data dirs) |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` (user), `mcp_config.json` (workspace) |
 
 JSONC (comments and trailing commas) is supported. Codex TOML (`[mcp_servers.<name>]`) is supported.
+Agent settings checks also cover Gemini `general.defaultApprovalMode`, `security.disableYoloMode`, `security.toolSandboxing` and `mcp.allowed` wildcards, plus Codex `approval_policy`, `sandbox_mode` and `sandbox_workspace_write.network_access`.
 
 ## Checks
 

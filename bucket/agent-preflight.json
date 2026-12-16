@@ -25,6 +25,9 @@
       "arm64": {
         "url": "https://github.com/Amirhosseing/agent-preflight/releases/download/v$version/agent-preflight_$version_windows_arm64.exe#/agent-preflight.exe"
       }
+    },
+    "hash": {
+      "url": "$baseurl/SHA256SUMS"
     }
   }
 }

@@ -52,3 +52,34 @@ jobs:
         run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
       - name: Run staticcheck
         run: staticcheck ./...
+
+  packaging:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate packaging metadata
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python3 -m json.tool bucket/agent-preflight.json >/dev/null
+          python3 -m py_compile scripts/update_packaging.py
+          sh -n scripts/install.sh
+      - name: Smoke test install.sh
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/ap-install"
+          AGENT_PREFLIGHT_INSTALL_DIR="$dir" sh scripts/install.sh
+          "$dir/agent-preflight" version
+      - name: Smoke test install.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "ap-install"
+          ./scripts/install.ps1 -InstallDir $dir
+          & (Join-Path $dir "agent-preflight.exe") version
