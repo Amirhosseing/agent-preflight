@@ -122,7 +122,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: preflight
-        uses: Amirhosseing/agent-preflight@v0.1.0
+        uses: Amirhosseing/agent-preflight@v0.1.1
         with:
           path: .
           fail-on: error
@@ -144,7 +144,7 @@ The action emits inline GitHub annotations for findings by default.
 ```yaml
 repos:
   - repo: https://github.com/Amirhosseing/agent-preflight
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: agent-preflight
 ```

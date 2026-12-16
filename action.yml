@@ -1,4 +1,4 @@
-name: Agent Preflight
+name: Agent Preflight Security
 description: "Offline security checks for AI agent configurations and MCP servers"
 author: Amir Ghasemi
 branding:
