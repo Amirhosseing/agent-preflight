@@ -1,7 +1,7 @@
 ﻿# Created with wingetcreate. The release workflow refreshes PackageVersion,
 # InstallerUrl and InstallerSha256 from SHA256SUMS via scripts/update_packaging.py.
 PackageIdentifier: Amirhosseing.AgentPreflight
-PackageVersion: 1.0.0
+PackageVersion: 1.0.1
 PackageLocale: en-US
 Publisher: Amirhosseing
 PublisherUrl: https://github.com/Amirhosseing
@@ -33,14 +33,14 @@ Documentations:
 Installers:
   - Architecture: x64
     InstallerType: portable
-    InstallerUrl: https://github.com/Amirhosseing/agent-preflight/releases/download/v1.0.0/agent-preflight_1.0.0_windows_amd64.exe
-    InstallerSha256: 395b426744ed059194ae56e55968b395e4cc38dc35a0ad3c86ca1b73d84149ba
+    InstallerUrl: https://github.com/Amirhosseing/agent-preflight/releases/download/v1.0.1/agent-preflight_1.0.1_windows_amd64.exe
+    InstallerSha256: 2eadefe06b71228c40c360638a44543baee812361dd70f6352bbc2af3cc37638
     Commands:
       - agent-preflight
   - Architecture: arm64
     InstallerType: portable
-    InstallerUrl: https://github.com/Amirhosseing/agent-preflight/releases/download/v1.0.0/agent-preflight_1.0.0_windows_arm64.exe
-    InstallerSha256: 65a1e0f8602ba9ae343db199c8cabe733e33913d62b58562d233bbef537b5574
+    InstallerUrl: https://github.com/Amirhosseing/agent-preflight/releases/download/v1.0.1/agent-preflight_1.0.1_windows_arm64.exe
+    InstallerSha256: 55cc0d40834a7642bf31b35f6883700fce495871d58963b17cc030646b2c865c
     Commands:
       - agent-preflight
 ManifestType: singleton
