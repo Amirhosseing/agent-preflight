@@ -109,8 +109,9 @@ jobs:
           dir="$RUNNER_TEMP/ap-install"
           AGENT_PREFLIGHT_INSTALL_DIR="$dir" sh scripts/install.sh
           "$dir/agent-preflight" version
-          "$dir/agent-preflight" schema graph >/dev/null
-          "$dir/agent-preflight" completions bash >/dev/null
+          # schema/completions landed in v1.0.0; tolerate an older latest release.
+          "$dir/agent-preflight" schema graph >/dev/null 2>&1 || echo "schema not in this release yet"
+          "$dir/agent-preflight" completions bash >/dev/null 2>&1 || echo "completions not in this release yet"
       - name: Smoke test install.ps1
         if: runner.os == 'Windows'
         shell: pwsh
@@ -119,7 +120,8 @@ jobs:
           Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
           ./scripts/install.ps1 -InstallDir $dir
           & (Join-Path $dir "agent-preflight.exe") version
-          & (Join-Path $dir "agent-preflight.exe") schema inventory | Out-Null
+          $schema = & (Join-Path $dir "agent-preflight.exe") schema inventory 2>$null
+          if ($LASTEXITCODE -ne 0) { Write-Host "schema not in this release yet" }
 
   action:
     runs-on: ubuntu-latest
