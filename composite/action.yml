@@ -116,6 +116,24 @@ inputs:
     default: "false"
 
 outputs:
+  findings:
+    description: Number of remaining findings (check)
+    value: ${{ steps.scan.outputs.findings }}
+  errors:
+    description: Number of error-severity findings (check)
+    value: ${{ steps.scan.outputs.errors }}
+  warnings:
+    description: Number of warning-severity findings (check)
+    value: ${{ steps.scan.outputs.warnings }}
+  notes:
+    description: Number of note-severity findings (check)
+    value: ${{ steps.scan.outputs.notes }}
+  files:
+    description: Number of configuration files inspected (check)
+    value: ${{ steps.scan.outputs.files }}
+  sarif-file:
+    description: Path to the SARIF report when the command wrote one
+    value: ${{ steps.scan.outputs.sarif-file }}
   exit-code:
     description: Agent Preflight exit code (0, 1 or 2)
     value: ${{ steps.scan.outputs.exit-code }}
@@ -188,7 +206,12 @@ runs:
       run: |
         set -uo pipefail
         args=(action -command="$INPUT_COMMAND" -path="$INPUT_PATH" -report="$AGENT_PREFLIGHT_REPORT")
-        if [ -n "${INPUT_FORMAT:-}" ]; then args+=(-format="$INPUT_FORMAT"); fi
+        # The report feeds a sticky PR comment, so default to Markdown for check.
+        if [ "${INPUT_COMMAND:-check}" = "check" ] && [ -z "${INPUT_FORMAT:-}" ]; then
+          args+=(-format=markdown)
+        elif [ -n "${INPUT_FORMAT:-}" ]; then
+          args+=(-format="$INPUT_FORMAT")
+        fi
         if [ -n "${INPUT_OUTPUT:-}" ]; then args+=(-output="$INPUT_OUTPUT"); fi
         if [ -n "${INPUT_BASELINE:-}" ]; then args+=(-baseline="$INPUT_BASELINE"); fi
         if [ -n "${INPUT_FAIL_ON:-}" ]; then args+=(-fail-on="$INPUT_FAIL_ON"); fi
@@ -205,6 +228,8 @@ runs:
         args+=(-home="$INPUT_HOME" -online="$INPUT_ONLINE" -resolve="$INPUT_RESOLVE" -fix-write="$INPUT_FIX_WRITE" -no-pii="$INPUT_NO_PII" -changed-only="$INPUT_CHANGED_ONLY" -github-summary="$INPUT_GITHUB_SUMMARY" -github-output="$INPUT_GITHUB_OUTPUT" -annotations="$INPUT_ANNOTATIONS" -allow-empty="$INPUT_ALLOW_EMPTY")
         agent-preflight "${args[@]}"
         code=$?
+        # The CLI already writes findings/errors/warnings/notes/files/sarif-file to
+        # GITHUB_OUTPUT when -github-output is set; add the action-level fields.
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         echo "command=$INPUT_COMMAND" >> "$GITHUB_OUTPUT"
         echo "report-file=$AGENT_PREFLIGHT_REPORT" >> "$GITHUB_OUTPUT"
